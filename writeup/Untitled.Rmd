@@ -1,0 +1,15 @@
+---
+title: "Untitled"
+output:
+  pdf_document: default
+  html_document: default
+date: "2026-11-29"
+---
+
+```{r setup}
+library(papaja)
+
+effect_apa <- apa_table(effect_table, digits = 3, caption = "Effect Sizes for Longitudinal Subjects (N = 91)")
+
+effect_apa
+```
