@@ -302,7 +302,7 @@ apa_table(table1,
           font_size = "small")
 ```
 
-`r n_match` of 11 per-task models met the preregistered reproduction criteria. For remaining measure, Unsolvable: mean look time, both coefficients matched the reported values, but the reproduced AICs were both lower than reported (`r sprintf("%.1f", all_models$AIC_age[all_models$Task == "Unsolvable: mean look time"])` vs. `r sprintf("%.1f", original$AIC_age_orig[original$Task == "Unsolvable: mean look time"])` for the age model; `r sprintf("%.1f", all_models$AIC_age_exp[all_models$Task == "Unsolvable: mean look time"])` vs. `r sprintf("%.1f", original$AIC_age_exp_orig[original$Task == "Unsolvable: mean look time"])` for the age + experience model). When restricted maximum likelihood (REML) is set to "TRUE" instead of "FALSE," the resulting AIC values match the original, however, it should be false when comparing models with different fixed effects. The age + experience model still had the lower AIC in both analyses, so the conclusion for this measure remains unchanged in my reproduction.
+`r n_match` of 11 per-task models met the preregistered reproduction criteria. For remaining measure, Unsolvable: mean look time, both coefficients matched the reported values, but the reproduced AICs were both lower than reported (`r sprintf("%.1f", all_models$AIC_age[all_models$Task == "Unsolvable: mean look time"])` vs. `r sprintf("%.1f", original$AIC_age_orig[original$Task == "Unsolvable: mean look time"])` for the age model; `r sprintf("%.1f", all_models$AIC_age_exp[all_models$Task == "Unsolvable: mean look time"])` vs. `r sprintf("%.1f", original$AIC_age_exp_orig[original$Task == "Unsolvable: mean look time"])` for the age + experience model). The age + experience model still had the lower AIC in both analyses, so the conclusion for this measure remains unchanged in my reproduction.
 
 #### Confirmatory age × task model (longitudinal puppies, N = 91)
 
@@ -397,7 +397,7 @@ lrt_ae <- anova(m_ae_noint, m_ae)
 lrt_ae
 ```
 
-After adding the 22 control puppies and task-specific experience effects, the age × task interaction was still significant, $\chi^2$(`r lrt_ae$Df[2]`) = `r round(lrt_ae$Chisq[2], 2)`\$, p `r format.pval(lrt_ae$"Pr(>Chisq)"[2], digits = 2, eps = .001)`. While part of the longitudinal age × task interaction effect may be shared with experience , the results from the 113-subject sample further support the multiple intelligences hypothesis, although age and experience remain partly correlated (r = `r round(cor(all_tasks_all$age, all_tasks_all$experience), 2)`).
+After adding the 22 control puppies and task-specific experience effects, the age × task interaction was still significant, $\chi^2$(`r lrt_ae$Df[2]`) = `r round(lrt_ae$Chisq[2], 2)`, p `r format.pval(lrt_ae$"Pr(>Chisq)"[2], digits = 2, eps = .001)`. While part of the longitudinal age × task interaction effect may be shared with experience , the results from the 113-subject sample further support the multiple intelligences hypothesis, although age and experience remain partly correlated (r = `r round(cor(all_tasks_all$age, all_tasks_all$experience), 2)`).
 
 #### Effect Sizes (Longitudinal)
 
@@ -596,7 +596,7 @@ sim_vis
 
 ### Summary of Reproduction Attempt
 
-Open the discussion section with a paragraph summarizing the primary result from the key analysis and assess whether you successfully reproduced it, partially reproduced it, or failed to reproduce it.
+This reproduction was largely successful. All 11 panels of the reproduced Figure 2 visually match the original and `r n_match` of 11 per-task models matched reported AICs (within 1 unit) and age and experience coefficients (within 0.01). The one measure that did not match, mean looking time on the unsolvable task, matched on both coefficients and on which model had the lower AIC, but differed in the exact AIC quantity. When the code is altered such that restricted maximum likelihood (REML) is set to "TRUE" instead of "FALSE," the resulting AIC values match the original; however, REML should set to "FALSE" when comparing models with different fixed effects. Extending the original analysis that was done visually, the pre-specified age × task model showed that the nine binary tasks develop at different rates, $\chi^2$(`r lrt_m1$Df[2]`) = `r sprintf("%.2f", lrt_m1$Chisq[2])`, *p* `r fmt_p(lrt_m1[["Pr(>Chisq)"]][2])`. Taken together, this reproduction and its exploratory analyses support the authors' conclusion that distinct cognitive abilities emerge on different timelines during the period of rapid brain development from 8-20 weeks in assistance puppies.
 
 ### Commentary
 
