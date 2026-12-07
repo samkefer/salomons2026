@@ -157,7 +157,7 @@ plot_task <- function(df, title, x_name = "", y = "Proportion Correct", alpha = 
   df |>
     ggplot(aes(x = `Age (wks)`, y = .data[[y]])) +
     geom_jitter(alpha = alpha, width = 0.05, height = 0.05) +
-    geom_smooth(method = "loess", color = "black") +
+    geom_smooth(method = "loess", color = "black") + #LOESS = 95% confidence band
     scale_x_continuous(name = x_name, limits = c(8, 21), oob = scales::oob_keep, breaks = seq(8, 20, by = 2)) +
     scale_y_continuous(name = y, limits = c(0, 1), oob = scales::oob_keep, breaks = seq(0, 1, by = 0.25), labels = as.character) +
     labs(title = title)
@@ -496,7 +496,7 @@ run_one <- function(i, n_dogs) {
     transmute(sim = i, n_dogs, task, true_slope,
               est = age.trend, lo = asymp.LCL, hi = asymp.UCL,
               p_int = lrt$`Pr(>Chisq)`[2])
-}
+} # non-significant χ² means can't reject the idea that all tasks share one slope
 ```
 
 ```{r sim_replicates_91, eval=FALSE}
@@ -603,3 +603,13 @@ This reproduction was largely successful. All 11 panels of the reproduced Figure
 The age × task interaction endured when I added random slopes, and also when I added control puppies and experience effects. In the full 113-puppy model, despite remaining significant, χ² dropped from (`r sprintf("%.2f", lrt_m3$Chisq[2])` to (`r round(lrt_ae$Chisq[2], 2)`, suggesting that practice explains part of the effect, but tasks still develop at different rates after accounting for experience. In the longitudinal puppies alone, age and experience are too highly correlated (*r* = `r sprintf("%.2f", r_age_exp)`) to separate. The simulations showed that N = 91 already gives full power, with unbiased slopes and coverage near 95%.
 
 As explained above, the results of the reproduction was quite successful: Figure 2 and r n_match\` of 11 per-task models matched. The discrepancy in AICs for mean looking time are likely attributed to a small difference in the code. When the script is altered such that restricted maximum likelihood (REML) is set to "TRUE" instead of "FALSE," the resulting AIC values match the original; however, REML should set to "FALSE" when comparing models with different fixed effects.
+
+### Interpretation
+
+**Assumptions and Simplifications.** The generative model assumes that the log-odds of success for each task changes linearly with age, using the fixed intercepts and slopes from m1. A puppy's ability is a random intercept for subject plus a separate random intercept for each task, all normally distributed. In addition, since there are no random slopes, every puppy improves at the same rate within a task. The model does intentionally excludes control subjects and performance non-binary tasks. Furthermore, as this project focused on the impact of age and experience, sex, rearing strategy, and other demographic variables (e.g., relatedness) are not included as covariates in any of the models. Finally, the age x experience model is simplified such that it omits experience as an independent effect.
+
+**Pipeline Data Flow.** Using the fitted m1 model, puppies are simulated using real testing schedules, m1 is refit to each simulated dataset, and the age × task interaction and per-task slopes are estimated exactly as in the real analysis. This is repeated 100 times at N = 91 and 20 times at N = 1000. Because the true slopes are known, the pipeline can be checked, and it recovered slopes with negligible bias and \~95% CI coverage.
+
+**Insight About Original Design.** Power was 1.0 even at N = 91, so the original study was large enough to detect different developmental rates. Because simulated puppies reuse real testing schedules, experience remains very highly correlated with age, so regardless of how many puppies are added, maturation cannot be separated from practice.
+
+**Future Directions.** If I were to extend this simulation, I would use increasingly smaller sample sizes to find the smallest N that reliably detects the age × task interaction which would provide insight for proper sample sizes for my future puppy research. I would also modify this simulation to test a design where control subjects are distributed more evenly across ages to see whether it could separate the effects of age and experience.
