@@ -244,7 +244,7 @@ looktime_plot    <- plot_task(unsolvable_long, "Unsolvable (Looking Time)",
 
 ```
 
-EXPLAIN
+Like the original Figure 2 in Salomons et al., the reproduced figure includes 11 panels, each depicting the developmental trajectory of a unique measure from 8-20 weeks (N = 91). Using LOESS curves, each panel visually matches its corresponding panel in the original Figure 2.
 
 #### Per-Task Models (Longitudinal + Control, N = 113)
 
@@ -302,7 +302,7 @@ apa_table(table1,
           font_size = "small")
 ```
 
-EXPLAIN
+`r n_match` of 11 per-task models met the preregistered reproduction criteria. For remaining measure, Unsolvable: mean look time, both coefficients matched the reported values, but the reproduced AICs were both lower than reported (`r sprintf("%.1f", all_models$AIC_age[all_models$Task == "Unsolvable: mean look time"])` vs. `r sprintf("%.1f", original$AIC_age_orig[original$Task == "Unsolvable: mean look time"])` for the age model; `r sprintf("%.1f", all_models$AIC_age_exp[all_models$Task == "Unsolvable: mean look time"])` vs. `r sprintf("%.1f", original$AIC_age_exp_orig[original$Task == "Unsolvable: mean look time"])` for the age + experience model). When restricted maximum likelihood (REML) is set to "TRUE" instead of "FALSE," the resulting AIC values match the original, however, it should be false when comparing models with different fixed effects. The age + experience model still had the lower AIC in both analyses, so the conclusion for this measure remains unchanged in my reproduction.
 
 #### Confirmatory age × task model (longitudinal puppies, N = 91)
 
@@ -348,7 +348,7 @@ apa_table(all_models_long, digits = 3,
           font_size = "small", placement = "h")
 ```
 
-EXPLAIN
+When only longitudinal puppies were included in the per-task models, the selected model changed for 3 of 11 measures: momentary pointing (age to age + experience, $\Delta$AIC = 0.35), unsolvable proportion looked (age + experience to age, $\Delta$AIC = 1.59), and unsolvable mean look time (age + experience to age, $\Delta$AIC = 0.43). All differences were small ($\Delta$AIC \< 2), likely due to the fact that age and experience are highly correlated in the longitudinal sample (*r* = `r sprintf("%.2f", r_age_exp)`).
 
 #### Random Slopes Per Age
 
@@ -357,7 +357,7 @@ EXPLAIN
 m2 <- glmer(cbind(correct, total - correct) ~ age * task + (1 + age | id) + (1 | id:task),
             family = binomial, data = all_tasks, control = ctrl)
 isSingular(m2)   # TRUE = not interpretable
-anova(m1, m2)   
+m1_vs_m2 <- anova(m1, m2)   
 
 # Same random slopes, without the intercept-slope correlation
 # every puppy gets own baseline and its own rate of improvement, with no correlation (no intercept-slope correlation)
@@ -365,14 +365,14 @@ m3 <- glmer(cbind(correct, total - correct) ~ age * task + (1 + age || id) + (1 
             family = binomial, data = all_tasks, control = ctrl)
 
 isSingular(m3)    # FALSE = fitted cleanly
-anova(m1, m3)     # no improvement over m1 (p ≈ .51); m1 has slightly lower AIC
+m1_vs_m3 <- anova(m1, m3)     # no improvement over m1 (p ≈ .51); m1 has slightly lower AIC
 
 lrt_m3 <- anova(stats::update(m3, . ~ . - age:task), m3)
 ```
 
-EXPLAIN
+Adding a correlated by-puppy random slope for age (m2) produced a singular fit, suggesting the model should be simplified. An uncorrelated random slope (m3) fit cleanly but did not improve on m1, $\chi^2$(`r m1_vs_m3$Df[2]`) = `r sprintf("%.2f", m1_vs_m3$Chisq[2])`, *p* `r fmt_p(m1_vs_m3[["Pr(>Chisq)"]][2])`, and the age × task interaction remained significant in m3, $\chi^2$(`r lrt_m3$Df[2]`) = `r sprintf("%.2f", lrt_m3$Chisq[2])`, *p* `r fmt_p(lrt_m3[["Pr(>Chisq)"]][2])`.
 
-#### Adding Control & Task-Specific Experience (N = 113)
+#### Adding Control Subjects & Task-Specific Experience (N = 113)
 
 ```{r 113pups_exp}
 
@@ -535,7 +535,7 @@ cov_1000 <- range(recovery$coverage[recovery$n_dogs == 1000])
 cov_1000 #lowest and highest 95% CI coverage for N=1000
 ```
 
-EXPLAIN
+Data simulated using m1 recovered the per-task age slopes with negligible bias. 95% CI coverage ranged from `r sprintf("%.2f", cov_91[1])` to `r sprintf("%.2f", cov_91[2])` at N = 91, and `r sprintf("%.2f", cov_1000[1])` to `r sprintf("%.2f", cov_1000[2])` at N = 1000. Power to detect the age × task interaction was `r power$power[power$n_dogs == 91]` at N = 91 (`r power$n_sims[power$n_dogs == 91]` simulations) and `r power$power[power$n_dogs == 1000]` at N = 1000 (`r power$n_sims[power$n_dogs == 1000]` simulations). As such, we can conclude that the original sample size is sufficient to detect differences of this magnitude.
 
 ```{r og-vis}
 #| fig-width: 7
